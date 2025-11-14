@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using DDDExample.Application.DTOs;
 using DDDExample.Application.Interfaces;
 using DDDExample.Domain.Entities;
@@ -8,42 +8,34 @@ namespace DDDExample.Application.Services
 {
     public class ProductService : IProductService
     {
-        private readonly IProductRepository _repository;
+        private readonly IProductRepository _repo;
         private readonly IMapper _mapper;
 
-        public ProductService(IProductRepository repository, IMapper mapper)
+        public ProductService(IProductRepository repo, IMapper mapper)
         {
-            _repository = repository;
+            _repo = repo;
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<ProductDto>> GetAllAsync()
+        public async Task<IEnumerable<ProductDto>> GetAllAsync() =>
+            _mapper.Map<IEnumerable<ProductDto>>(await _repo.GetAllAsync());
+
+        public async Task<ProductDto?> GetByIdAsync(string id) =>
+            _mapper.Map<ProductDto>(await _repo.GetByIdAsync(id));
+
+        public async Task CreateAsync(ProductDto dto)
         {
-            var products = await _repository.GetAllAsync();
-            return _mapper.Map<IEnumerable<ProductDto>>(products);
+            var product = _mapper.Map<Product>(dto);
+            await _repo.AddAsync(product);
         }
 
-        public async Task<ProductDto> GetByIdAsync(string id)
+        public async Task UpdateAsync(ProductDto dto)
         {
-            var product = await _repository.GetByIdAsync(id);
-            return _mapper.Map<ProductDto>(product);
+            var product = _mapper.Map<Product>(dto);
+            await _repo.UpdateAsync(product);
         }
 
-        public async Task AddAsync(ProductDto productDto)
-        {
-            var product = _mapper.Map<Product>(productDto);
-            await _repository.AddAsync(product);
-        }
-
-        public async Task UpdateAsync(ProductDto productDto)
-        {
-            var product = _mapper.Map<Product>(productDto);
-            await _repository.UpdateAsync(product);
-        }
-
-        public async Task DeleteAsync(string id)
-        {
-            await _repository.DeleteAsync(id);
-        }
+        public async Task DeleteAsync(string id) =>
+            await _repo.DeleteAsync(id);
     }
 }

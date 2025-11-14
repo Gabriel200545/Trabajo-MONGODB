@@ -1,37 +1,41 @@
-﻿using DDDExample.API.Settings;
+using AutoMapper;
 using DDDExample.Application.Interfaces;
 using DDDExample.Application.Mappings;
 using DDDExample.Application.Services;
 using DDDExample.Domain.Repositories;
+using DDDExample.Infrastructure.Persistence.MongoDB;
 using DDDExample.Infrastructure.Repositories;
+using DDDExample.API.Middleware;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Driver;
 
 namespace DDDExample.API
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddProjectServices(this IServiceCollection services, IConfiguration config)
         {
-            // Configurar MongoDB
-            services.Configure<MongoDBSettings>(configuration.GetSection("MongoDB"));
-            var settings = configuration.GetSection("MongoDB").Get<MongoDBSettings>();
-            var client = new MongoClient(settings.ConnectionString);
-            var database = client.GetDatabase(settings.DatabaseName);
+            // Configurar MongoDBSettings desde appsettings.json
+            var mongoSettings = config.GetSection("MongoDBSettings").Get<MongoDbSettings>();
+            if (mongoSettings == null || string.IsNullOrEmpty(mongoSettings.ConnectionString))
+            {
+                throw new ArgumentNullException(nameof(mongoSettings), "MongoDB settings are not configured in appsettings.json");
+            }
 
-            services.AddSingleton(database);
+            // Registrar MongoDbContext pasando el objeto MongoDbSettings
+            services.AddSingleton(new MongoDbContext(mongoSettings));
 
-            // Registrar repositorios
+            // Repositorios
             services.AddScoped<IProductRepository, ProductRepository>();
 
-            // Registrar servicios de aplicación
+            // Servicios de aplicación
             services.AddScoped<IProductService, ProductService>();
 
-            // Registrar AutoMapper correctamente según versión
-            services.AddAutoMapper(cfg =>
-            {
-                cfg.AddProfile<MappingProfile>();
-            });
+            // AutoMapper
+            services.AddAutoMapper(typeof(MappingProfile));
+
+            // Middleware de Response Time Logging
+            services.AddResponseTimeLogging();
 
             return services;
         }

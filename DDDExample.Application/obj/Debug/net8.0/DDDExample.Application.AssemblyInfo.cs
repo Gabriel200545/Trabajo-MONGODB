@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DDDExample.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+088f814190dc3d3ae0c7748e2a228b56f954d7c7")]
 [assembly: System.Reflection.AssemblyProductAttribute("DDDExample.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DDDExample.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

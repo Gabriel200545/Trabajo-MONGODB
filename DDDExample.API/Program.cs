@@ -1,83 +1,82 @@
-using DDDExample.API.Settings;
-using DDDExample.Application.Interfaces;
-using DDDExample.Application.Mappings;
+using DDDExample.API;
+using DDDExample.API.Middleware;
+using DDDExample.Infrastructure.Persistence.MongoDB;
 using DDDExample.Application.Services;
-using DDDExample.Domain.Entities;
 using DDDExample.Domain.Repositories;
-using DDDExample.Infrastructure.Persistence;
-using DDDExample.Infrastructure.Repositories;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
+using DDDExample.Infrastructure.Persistence.MongoDB.Repositories;
+using DDDExample.API.HealthChecks;
 using Microsoft.OpenApi.Models;
-using MongoDB.Driver;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Agregar controladores
-builder.Services.AddControllers();
+// -------------------------------
+// Configuraci贸n de servicios
+// -------------------------------
+builder.Services.AddControllers();                // Controladores API
+builder.Services.AddEndpointsApiExplorer();       // Endpoints para Swagger
 
-// Configuraci髇 de MongoDB
-builder.Services.Configure<MongoDBSettings>(
-    builder.Configuration.GetSection("MongoDB"));
-
-builder.Services.AddSingleton<IMongoClient>(serviceProvider =>
-{
-    var settings = builder.Configuration.GetSection("MongoDB").Get<MongoDBSettings>();
-    var mongoClientSettings = MongoClientSettings.FromUrl(
-        new MongoUrl(settings.ConnectionString));
-    mongoClientSettings.ServerApi = new ServerApi(ServerApiVersion.V1);
-    return new MongoClient(mongoClientSettings);
-});
-
-builder.Services.AddScoped<IMongoDatabase>(serviceProvider =>
-{
-    var client = serviceProvider.GetRequiredService<IMongoClient>();
-    var settings = serviceProvider.GetRequiredService<IOptions<MongoDBSettings>>().Value;
-    return client.GetDatabase(settings.DatabaseName);
-});
-
-// Registrar AutoMapper correctamente
-builder.Services.AddAutoMapper(cfg =>
-{
-    cfg.AddProfile<MappingProfile>();
-});
-
-// Registrar servicios de aplicaci髇 y repositorios
-builder.Services.AddScoped<IProductService, ProductService>();
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<MongoDBContext<Product>>(provider =>
-    new MongoDBContext<Product>(
-        provider.GetRequiredService<IMongoDatabase>(),
-        "Products"));
-
-// Configuraci髇 de Swagger
-builder.Services.AddEndpointsApiExplorer();
+// Swagger
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "DDDExample.API",
+        Title = "DDDExample API",
         Version = "v1",
-        Description = "API basada en arquitectura DDD con MongoDB",
+        Description = "API para el proyecto DDDExample con MongoDB"
     });
 });
 
+// Inyecci贸n de dependencias personalizada (MongoDB, Repositorios, Servicios, AutoMapper, Middleware)
+builder.Services.AddProjectServices(builder.Configuration);
+
+// -------------------------------
+// Configuraci贸n MongoDB para m茅tricas de memoria
+// -------------------------------
+builder.Services.Configure<MongoDbSettings>(
+    builder.Configuration.GetSection("MongoDBSettings"));
+
+// Repositorio y servicio de m茅tricas de memoria
+builder.Services.AddSingleton<IMemoryMetricsRepository, MemoryMetricsRepository>();
+builder.Services.Configure<MemoryMetricsSettings>(
+    builder.Configuration.GetSection("MemoryMetrics"));
+builder.Services.AddHostedService<MemoryMetricsService>();
+
+// Health Checks
+builder.Services.AddHealthChecks()
+    .AddCheck<MemoryHealthCheck>("memory_check");
+
+// -------------------------------
+// Construcci贸n de la app
+// -------------------------------
 var app = builder.Build();
 
-// Configuraci髇 de Swagger solo en desarrollo
+// -------------------------------
+// Configuraci贸n del pipeline HTTP
+// -------------------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDExample.API v1");
-        c.RoutePrefix = string.Empty;
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDExample API v1");
     });
 }
 
 app.UseHttpsRedirection();
+
+// Middleware de m茅tricas de tiempo de respuesta (opcional)
+app.UseResponseTimeLogging();
+
 app.UseAuthorization();
 
-app.MapControllers();
+app.MapControllers(); // Mapea todos los controladores
+
+// Endpoints de Health Checks
+app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/memory", new HealthCheckOptions
+{
+    Predicate = (check) => check.Name == "memory_check"
+});
 
 app.Run();

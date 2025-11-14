@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using DDDExample.Application.DTOs;
 using DDDExample.Domain.Entities;
 

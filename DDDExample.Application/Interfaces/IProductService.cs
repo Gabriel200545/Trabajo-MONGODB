@@ -1,13 +1,13 @@
-﻿using DDDExample.Application.DTOs;
+using DDDExample.Application.DTOs;
 
 namespace DDDExample.Application.Interfaces
 {
     public interface IProductService
     {
         Task<IEnumerable<ProductDto>> GetAllAsync();
-        Task<ProductDto> GetByIdAsync(string id);
-        Task AddAsync(ProductDto product);
-        Task UpdateAsync(ProductDto product);
+        Task<ProductDto?> GetByIdAsync(string id);
+        Task CreateAsync(ProductDto dto);
+        Task UpdateAsync(ProductDto dto);
         Task DeleteAsync(string id);
     }
 }

@@ -105,6 +105,9 @@
         }
       },
       "DDDExample.Domain/1.0.0": {
+        "dependencies": {
+          "MongoDB.Bson": "3.5.0"
+        },
         "runtime": {
           "DDDExample.Domain.dll": {
             "assemblyVersion": "1.0.0.0",

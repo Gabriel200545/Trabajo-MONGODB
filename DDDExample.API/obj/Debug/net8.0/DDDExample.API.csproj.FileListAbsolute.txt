@@ -50,3 +50,4 @@ C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.API\obj\Debug\net8.0\refint\D
 C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.API\obj\Debug\net8.0\DDDExample.API.pdb
 C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.API\obj\Debug\net8.0\DDDExample.API.genruntimeconfig.cache
 C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.API\obj\Debug\net8.0\ref\DDDExample.API.dll
+C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.API\obj\Debug\net8.0\DDDExample.API.sourcelink.json

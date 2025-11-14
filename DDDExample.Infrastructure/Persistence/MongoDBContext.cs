@@ -1,21 +1,33 @@
-﻿using DDDExample.Domain.Common;
 using MongoDB.Driver;
+using DDDExample.Domain.Entities;
+using DDDExample.Domain.Models;
 
-namespace DDDExample.Infrastructure.Persistence
+namespace DDDExample.Infrastructure.Persistence.MongoDB
 {
-    public class MongoDBContext<T> where T : Entity
+    public class MongoDbContext
     {
-        private readonly IMongoCollection<T> _collection;
+        private readonly IMongoDatabase _database;
 
-        public MongoDBContext(IMongoDatabase database, string collectionName)
+        public MongoDbContext(MongoDbSettings settings)
         {
-            if (database == null) throw new ArgumentNullException(nameof(database));
-            if (string.IsNullOrWhiteSpace(collectionName))
-                throw new ArgumentException("El nombre de la colección no puede estar vacío", nameof(collectionName));
+            if (string.IsNullOrEmpty(settings.ConnectionString))
+                throw new ArgumentNullException(nameof(settings.ConnectionString));
 
-            _collection = database.GetCollection<T>(collectionName);
+            if (string.IsNullOrEmpty(settings.DatabaseName))
+                throw new ArgumentNullException(nameof(settings.DatabaseName));
+
+            var client = new MongoClient(settings.ConnectionString);
+            _database = client.GetDatabase(settings.DatabaseName);
         }
 
-        public IMongoCollection<T> Collection => _collection;
+        // Propiedad pública para acceder a la base de datos directamente
+        public IMongoDatabase Database => _database;
+
+        // Colecciones de dominio
+        public IMongoCollection<Product> Products => _database.GetCollection<Product>("Products");
+        public IMongoCollection<MemoryMetric> MemoryMetrics => _database.GetCollection<MemoryMetric>("MemoryMetrics");
+
+        // Puedes agregar otras colecciones según tu dominio
+        // public IMongoCollection<ResponseTimeLog> ResponseTimeLogs => _database.GetCollection<ResponseTimeLog>("responseTimeLogs");
     }
 }

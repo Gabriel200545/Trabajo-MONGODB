@@ -13,3 +13,4 @@ C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.Infrastructure\obj\Debug\net8
 C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.Infrastructure\obj\Debug\net8.0\refint\DDDExample.Infrastructure.dll
 C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.Infrastructure\obj\Debug\net8.0\DDDExample.Infrastructure.pdb
 C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.Infrastructure\obj\Debug\net8.0\ref\DDDExample.Infrastructure.dll
+C:\Users\dark0\OneDrive\Desktop\MongoDB\DDDExample.Infrastructure\obj\Debug\net8.0\DDDExample.Infrastructure.sourcelink.json
